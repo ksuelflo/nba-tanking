@@ -11,7 +11,6 @@
         yFloor = 0,
         formatYTick = v => v.toFixed(1),
         mainColor = '#bbb',
-        w = 285,
         h = 150,
         mt = 6,
         mr = 14,
@@ -21,6 +20,10 @@
     } = $props();
 
     let hoveredSeason = $state(null);
+
+    // Width follows the container so the chart fills its column at any screen size
+    let cw = $state(0);
+    let w = $derived(cw || 300);
 
     let iw = $derived(w - ml - mr);
     let ih = $derived(h - mt - mb);
@@ -106,6 +109,7 @@
     }
 </script>
 
+<div class="chart-wrap" bind:clientWidth={cw}>
 <svg width={w} height={h}
      onmousemove={handleMouseMove}
      onmouseleave={handleMouseLeave}
@@ -114,8 +118,8 @@
     <!-- Stats annotation in top margin (only for pre/post charts) -->
     {#if preData && hoveredSeason != null}
         <g transform="translate({ml}, 2)">
-            <text x={0} y={14} font-size="10" font-weight="700" fill="#333">{slabel(hoveredSeason)}</text>
-            <text y={29} font-size="9.5">
+            <text x={0} y={14} font-size="11.5" font-weight="700" fill="#333">{slabel(hoveredSeason)}</text>
+            <text y={30} font-size="11">
                 {#if hoverPre}
                     <tspan x={0} fill="#3498db">Pre: {formatYTick(hoverPre.value)}</tspan>
                 {/if}
@@ -132,14 +136,14 @@
     <g transform="translate({ml},{mt})">
         {#each yScale.ticks(4) as tick}
             <line x1={0} y1={yScale(tick)} x2={iw} y2={yScale(tick)} stroke="#ebebeb" stroke-width="1" />
-            <text x={-5} y={yScale(tick) + 4} text-anchor="end" font-size="10" fill="#999">
+            <text x={-5} y={yScale(tick) + 4} text-anchor="end" font-size="11" fill="#888">
                 {formatYTick(tick)}
             </text>
         {/each}
 
         {#each xTicks as tick}
             <line x1={xScale(tick)} y1={ih} x2={xScale(tick)} y2={ih + 5} stroke="#ccc" stroke-width="1" />
-            <text x={xScale(tick)} y={ih + 15} text-anchor="middle" font-size="10" fill="#999">{tick}</text>
+            <text x={xScale(tick)} y={ih + 15} text-anchor="middle" font-size="11" fill="#888">{tick}</text>
         {/each}
 
         {#if showZeroLine}
@@ -199,6 +203,7 @@
         <line x1={0} y1={ih} x2={iw} y2={ih} stroke="#ccc" />
     </g>
 </svg>
+</div>
 
 {#if showLegend}
     <div class="line-legend">
@@ -218,12 +223,18 @@
 {/if}
 
 <style>
+    .chart-wrap {
+        width: 100%;
+        overflow: hidden; /* no sideways scroll before the width is measured */
+    }
+
     .line-legend {
         display: flex;
-        gap: 0.75rem;
-        font-size: 0.68rem;
+        flex-wrap: wrap;
+        gap: 0.3rem 0.9rem;
+        font-size: 0.75rem;
         color: #666;
-        margin-top: 0.2rem;
+        margin-top: 0.3rem;
         padding-left: 40px;
     }
 

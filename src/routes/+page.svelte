@@ -40,22 +40,26 @@
         [2026, '2026-02-05'],
     ]);
 
-    // Bar chart SVG dimensions (height is dynamic)
-    const B = { w: 285, mt: 6, mr: 14, mb: 30, ml: 52 };
-    const Biw = B.w - B.ml - B.mr;
+    // Bar chart SVG dimensions (width follows its container, height is dynamic)
+    const B = { mt: 6, mr: 34, mb: 34, ml: 40 };
+    let barW = $state(0);
+    let Bw  = $derived(barW || 320);
+    let Biw = $derived(Bw - B.ml - B.mr);
     const BAR_BAND = 22;   // px per band
     const BAR_BAR_H = BAR_BAND * 0.6;
 
     // Line chart SVG dimensions (mt=42 reserves space for hover stats above the chart)
-    const LC = { w: 285, h: 186, mt: 42, mr: 14, mb: 22, ml: 40 };
+    const LC = { h: 200, mt: 44, mr: 14, mb: 24, ml: 40 };
 
     // Playoff vs non-playoff monthly win rate chart
-    const PVO = { w: 630, h: 180, mt: 8, mr: 16, mb: 28, ml: 45 };
-    const Pvoiw = PVO.w - PVO.ml - PVO.mr;
+    const PVO = { h: 220, mt: 8, mr: 16, mb: 28, ml: 45 };
+    let pvoW = $state(0);
+    let Pvow  = $derived(pvoW || 630);
+    let Pvoiw = $derived(Pvow - PVO.ml - PVO.mr);
     const Pvoih = PVO.h - PVO.mt - PVO.mb;
     const PVO_MONTHS     = [10, 11, 12, 1, 2, 3, 4, 5];
     const PVO_MONTH_LBLS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
-    const pvoXScale = d3.scalePoint().domain(PVO_MONTH_LBLS).range([0, Pvoiw]).padding(0.5);
+    let pvoXScale = $derived(d3.scalePoint().domain(PVO_MONTH_LBLS).range([0, Pvoiw]).padding(0.5));
 
     onMount(async () => {
         [dat, pvoDat, minDat, logoDat] = await Promise.all([
@@ -341,17 +345,21 @@
     );
 </script>
 
+
 <main>
-    <div class="article-text">
+    <header class="article-text">
         <h1>NBA Tanking is the Worst it has ever been</h1>
-        <h5>By: Kyle Suelflow</h5>
-        <p>Tanking in the NBA, the process where teams intentionally try to lose games in an effort to increase their odds at a better draft pick, has reached new highs in 2026 (or lows, depending on your viewpoint). Fans have become increasingly dissatisfied with the prevalence of tanking, and the league office has taken notice. Adam Silver is taking action, with the league proposing a new anti-taking draft reform, dubbed the “3-2-1 lottery”. This reform is the latest in a sequence of several changes to the draft lottery and playoff structure that have attempted to curb tanking. The tanking era started in 2013, when Sam Hinkie and the 76ers embarked on a 4 year long journey known as “The Process”.</p>
-        <p>Starting with the 2019 draft lottery, the team with the worst record in the NBA <a href = https://www.nba.com/news/nba-draft-lottery-explainer>  no longer had a 25% chance at getting the 1st overall pick.</a> Instead, the odds were flattened and the worst 3 teams all had the same percentage, 14%, of receiving the 1st overall pick. This change attempted to disincentivize teams from trying to have the worst record, although that hasn’t made much of a difference as this article will show. </p>
+        <p class="byline">By Kyle Suelflow</p>
+    </header>
+
+    <div class="article-text">
+        <p>Tanking in the NBA, the process where teams intentionally try to lose games in an effort to increase their odds at a better draft pick, has reached new highs in 2026 (or lows, depending on your viewpoint). Fans have become increasingly dissatisfied with the prevalence of tanking, and the league office has taken notice. Adam Silver is taking action, with the league proposing a new anti-tanking draft reform, dubbed the “3-2-1 lottery”. This reform is the latest in a sequence of several changes to the draft lottery and playoff structure that have attempted to curb tanking. The tanking era started in 2013, when Sam Hinkie and the 76ers embarked on a 4 year long journey known as “The Process”.</p>
+        <p>Starting with the 2019 draft lottery, the team with the worst record in the NBA <a href="https://www.nba.com/news/nba-draft-lottery-explainer">no longer had a 25% chance at getting the 1st overall pick.</a> Instead, the odds were flattened and the worst 3 teams all had the same percentage, 14%, of receiving the 1st overall pick. This change attempted to disincentivize teams from trying to have the worst record, although that hasn’t made much of a difference as this article will show. </p>
         <p>A second change the NBA took was in the 2020 season when they first introduced the play-in tournament. With 4 more teams now a part of the playoff bracket, this would incentivize more teams to try to win. While this has undoubtedly been a good change, with more teams involved in the playoffs, this did not address the tanking issue. </p>
         <p>To show how tanking has impacted the gameplay of the NBA, we’ll first take a look at the prevalence of blowouts and the average margin of victory (MoV) in the NBA since 2002. Flip through the calendar to explore each season.</p>
     </div>
 
-    <div class="layout">
+    <section class="layout">
 
         <!-- LEFT: Calendar -->
         <div class="calendar-panel">
@@ -365,9 +373,9 @@
                     {/each}
                 </select>
                 <div class="month-nav">
-                    <button onclick={prevMonth}>&#8592;</button>
+                    <button onclick={prevMonth} aria-label="Previous month">&#8592;</button>
                     <span class="month-label">{MONTHS[selectedMonth]}</span>
-                    <button onclick={nextMonth}>&#8594;</button>
+                    <button onclick={nextMonth} aria-label="Next month">&#8594;</button>
                 </div>
             </div>
 
@@ -426,11 +434,12 @@
                         <button class:active={barMetric === 'blowout'} onclick={() => barMetric = 'blowout'}>Blowouts</button>
                     </div>
                 </div>
-                <svg width={B.w} height={barSvgH}>
+                <div class="chart-wrap" bind:clientWidth={barW}>
+                <svg width={Bw} height={barSvgH}>
                     <g transform="translate({B.ml},{B.mt})">
                         {#each barXScale.ticks(4) as tick}
                             <line x1={barXScale(tick)} y1={0} x2={barXScale(tick)} y2={barInnerH} stroke="#ebebeb" stroke-width="1" />
-                            <text x={barXScale(tick)} y={barInnerH + 14} text-anchor="middle" font-size="10" fill="#999">
+                            <text x={barXScale(tick)} y={barInnerH + 15} text-anchor="middle" font-size="11" fill="#888">
                                 {barMetric === 'mov' ? tick : `${(tick * 100).toFixed(0)}%`}
                             </text>
                         {/each}
@@ -454,7 +463,7 @@
                             />
                             <text
                                 x={-6} y={y + BAR_BAR_H / 2 + 4}
-                                text-anchor="end" font-size="11"
+                                text-anchor="end" font-size="11.5"
                                 fill={active ? '#c0392b' : '#666'}
                                 font-weight={active ? '700' : '400'}
                                 role="button"
@@ -465,16 +474,17 @@
                             >{name}</text>
                             <text
                                 x={barXScale(val) + 4} y={y + BAR_BAR_H / 2 + 4}
-                                font-size="10" fill="#888"
+                                font-size="11" fill="#777"
                             >{valStr}</text>
                         {/each}
 
                         <line x1={0} y1={barInnerH} x2={Biw} y2={barInnerH} stroke="#ccc" />
-                        <text x={Biw / 2} y={barInnerH + 22} text-anchor="middle" font-size="10" fill="#aaa">
+                        <text x={Biw / 2} y={barInnerH + 29} text-anchor="middle" font-size="11" fill="#888">
                             {barMetric === 'mov' ? 'Avg Margin of Victory' : 'Blowout Rate'}
                         </text>
                     </g>
                 </svg>
+                </div>
             </div>
 
             <!-- Season line chart -->
@@ -494,7 +504,6 @@
                     onClickSeason={clickSeason}
                     yFloor={lineMetric === 'mov' ? 9 : 0}
                     formatYTick={v => lineMetric === 'mov' ? v.toFixed(1) : `${(v * 100).toFixed(0)}%`}
-                    w={LC.w}
                     h={LC.h}
                     mt={LC.mt}
                     mr={LC.mr}
@@ -505,15 +514,15 @@
             </div>
 
         </div>
-    </div>
+    </section>
 
     <div class="article-text">
         <p>The data show a clear trend in the NBA: more and more games are not close. Since 2002, there has been a clear uptrend in the percentage of games ending in a blowout, going from 13% in 2002 to 22% in 2026. Additionally, the average MoV has gone from just under 11 points in 2003 to just over 13 points in 2026. Zooming in on the 2026 season, it is clear that this has been the most egregious season of tanking yet. In April, the average MoV was a staggering 16.8 points, the highest ever in a single month. Take April 2nd, for example, where 8 games were played with an average MoV of 23.5 points! As teams decide that they aren’t able to make the playoffs, they quickly pivot to tanking, where losing big is seen as a win. Certainly, this is not what the NBA wants.</p>
         <p>At what point in the season do teams start to decide that they aren’t good enough to make the playoffs? It varies, of course, but a logical place to start is the trade deadline. This is a time where teams might trade their veteran players away for draft picks or young players if they don’t believe they can contend for a championship. The Chicago Bulls are a great example of this. At the trade deadline, they were 24-27, not a great team but certainly still alive in the playoff race. They traded away Coby White, Nikola Vucevic, and Ayo Dosunmu, 3 veteran contributors, and proceeded to end the year with a record of 31-51, going 7-24 after the trade deadline. This is just one example supporting the idea that the trade deadline can be a separator between a more competitive season (pre-deadline) and a less competitive season (post-deadline). </p>
     </div>
 
-    <!-- Diff chart: post-deadline minus pre-deadline, full width -->
-    <div class="chart-block diff-block">
+    <!-- Diff chart: post-deadline minus pre-deadline -->
+    <figure class="figure">
         <div class="chart-header">
             <h2>Post-deadline minus Pre-deadline {diffMetric === 'mov' ? 'MoV' : 'Blowout %'} by Season</h2>
             <div class="toggle">
@@ -529,22 +538,22 @@
             yFloor={null}
             formatYTick={v => diffMetric === 'mov' ? v.toFixed(1) : `${(v * 100).toFixed(0)}%`}
             mainColor="#9b59b6"
-            w={630}
-            h={120}
+            h={160}
             mt={8}
             mr={16}
-            mb={22}
+            mb={24}
             ml={45}
             showLegend={false}
         />
-    </div>
+    </figure>
 
-     <div class="article-text">
+    <div class="article-text">
         <p>The data show that this is the case. 2026 had the biggest difference between pre and post deadline since 2002, with a 10% higher blowout rate and an average MoV 2 points higher. Throughout the 25 years of data, most years have a higher blowout rate after the trade deadline, but not as extreme as this season.</p>
+        <p>Next, we’ll look at how playoff and non-playoff teams perform against each other throughout the course of a season. We’d expect that, during the first few months of the season, both groups are still trying to win games as the playoff race is undecided, and their averaged win percentages would be relatively consistent. Then, perhaps around the trade deadline in February, non-playoff teams might start losing even more games as they start to tank because the playoffs are no longer in reach.</p>
     </div>
 
     <!-- Playoff vs non-playoff monthly win rate -->
-    <div class="chart-block wp-block">
+    <figure class="figure">
         <div class="chart-header">
             <h2>Monthly Win % — Playoff vs. Non-Playoff Teams</h2>
             <select value={pvoSeason} onchange={e => pvoSeason = +e.currentTarget.value}>
@@ -553,16 +562,17 @@
                 {/each}
             </select>
         </div>
-        <svg width={PVO.w} height={PVO.h}>
+        <div class="chart-wrap" bind:clientWidth={pvoW}>
+        <svg width={Pvow} height={PVO.h}>
             <g transform="translate({PVO.ml},{PVO.mt})">
                 {#each pvoYScale.ticks(4) as tick}
                     <line x1={0} y1={pvoYScale(tick)} x2={Pvoiw} y2={pvoYScale(tick)} stroke="#ebebeb" stroke-width="1" />
-                    <text x={-5} y={pvoYScale(tick) + 4} text-anchor="end" font-size="10" fill="#999">{(tick * 100).toFixed(0)}%</text>
+                    <text x={-5} y={pvoYScale(tick) + 4} text-anchor="end" font-size="11" fill="#888">{(tick * 100).toFixed(0)}%</text>
                 {/each}
 
                 {#each PVO_MONTH_LBLS as lbl}
                     <line x1={pvoXScale(lbl)} y1={Pvoih} x2={pvoXScale(lbl)} y2={Pvoih + 5} stroke="#ccc" stroke-width="1" />
-                    <text x={pvoXScale(lbl)} y={Pvoih + 15} text-anchor="middle" font-size="10" fill="#999">{lbl}</text>
+                    <text x={pvoXScale(lbl)} y={Pvoih + 16} text-anchor="middle" font-size="11" fill="#888">{lbl}</text>
                 {/each}
 
                 <path d={pvoAvgNonPlayoffPath} fill="none" stroke="#e74c3c" stroke-width="1.5" opacity="0.25" />
@@ -581,6 +591,7 @@
                 <line x1={0} y1={Pvoih} x2={Pvoiw} y2={Pvoih} stroke="#ccc" />
             </g>
         </svg>
+        </div>
         <div class="wp-legend">
             <div class="wp-legend-item">
                 <svg width="18" height="10"><line x1="0" y1="5" x2="18" y2="5" stroke="#2980b9" stroke-width="1.5"/></svg>
@@ -599,7 +610,37 @@
                 <span>Non-playoff avg (2002–2026)</span>
             </div>
         </div>
-        <p class="caption">Showing win percentages from games involving 1 playoff team and 1 non-playoff team. A playoff team is defined as a team in the playoffs at the <em>end</em> of the season, including play-in teams.</p>
+        <figcaption class="caption">Showing win percentages from games involving 1 playoff team and 1 non-playoff team. A playoff team is defined as a team in the playoffs at the <em>end</em> of the season, including play-in teams.</figcaption>
+    </figure>
+
+    <div class="article-text">
+        <p>Over the last 25 years, non-playoff teams lose 10% more games by the end of the season in April than they do at the beginning in October. However, in the 2025-2026 season, non-playoff teams lost 20% more games between the beginning and end of the year, showcasing the increase in tanking in the NBA this year. In April of this year, non-playoff teams won less than 10% of games against playoff teams. No fan will want to watch these games between non-playoff teams and playoff teams if they already know the result!</p>
+        <p>Another aspect of tanking that decreases enjoyment for fans is the increase in minutes for unknown players. While this may be enjoyable for the avid observer, most fans want to see the best players play. We’ll show this increase through a metric called “Outlier Player-Minutes”. For a given game, if a player plays more than 20 minutes in that game while having a pre-trade deadline minutes average of 5 or less, then it is considered an outlier. The idea is that after the trade deadline, teams who are tanking start to play players who have previously not played much, if at all, in hopes of losing. Shown below are two plots showing the prevalence of these situations.</p>
+    </div>
+
+    <!-- Cumulative outlier minutes by season -->
+    <figure class="figure">
+        <div class="chart-header">
+            <h2>Cumulative Outlier Player-Minutes by Season</h2>
+        </div>
+        <MinutesOutliersChart data={minDat} />
+    </figure>
+
+    <div class="article-text">
+        <p>In the line plot, we observe that the 2025-2026 season had the highest amount of OPM at over 500 instances, more than double that of the 2021-2022 and 2022-2023 seasons. This suggests that a new strategy of tanking teams is to play big minutes to previously unknown players to increase their chances of losing. Yes, these players are often young and so part of the strategy is to give them chances to develop, but it is almost certainly not the most competitive group of players that a team could field.</p>
+    </div>
+
+    <!-- Outlier minutes vs. team rank, by season -->
+    <figure class="figure">
+        <div class="chart-header">
+            <h2>Outlier Player-Minutes by Team Rank</h2>
+        </div>
+        <LogoScatterChart data={logoDat} />
+    </figure>
+
+    <div class="article-text">
+        <p>Looking at the second plot, the Wizards have been a big abuser of this strategy in the last few years. And even further back, in 2021-2022 the Thunder utilized this strategy far more than any team that year. They are the ones generally credited with the development of this strategy, using 2-way and 10 day contract players proficiently. </p>
+        <p>The NBA has a tanking problem, and hopefully the new rule changes in the draft lottery will start to dissuade teams from tanking. As I’ve shown, the gameplay of the NBA last year was significantly impacted by tanking, and the experience of fans was worse because of it. There were more blowouts, less competitive games, and more random players. Will next year be any different? Adam Silver and the league office certainly hope so. </p>
     </div>
 
     {#if tooltip}
@@ -609,76 +650,106 @@
             <span>Avg MoV: {tooltip.data.avg_mov.toFixed(1)}</span>
         </div>
     {/if}
-
-    <div class="article-text">
-        <p>Next, we’ll look at how playoff and non-playoff teams perform against each other throughout the course of a season. We’d expect that, during the first few months of the season, both groups are still trying to win games as the playoff race is undecided, and their averaged win percentages would be relatively consistent. Then, perhaps around the trade deadline in February, non-playoff teams might start losing even more games as they start to tank because the playoffs are no longer in reach. Over the last 25 years, non-playoff teams lose 10% more games by the end of the season in April than they do at the beginning in October. However, in the 2025-2026 season, non-playoff teams lost 20% more games between the beginning and end of the year, showcasing the increase in tanking in the NBA this year. In April of this year, non-playoff teams won less than 10% of games against playoff teams. No fan will want to watch these games between non-playoff teams and playoff teams if they already know the result!</p>
-    </div>
-
-    <div class="article-text">
-        <p>Another aspect of tanking that decreases enjoyment for fans is the increase in minutes for unknown players. While this may be enjoyable for the avid observer, most fans want to see the best players play. We’ll show this increase through a metric called “Outlier Player-Minutes”. For a given game, if a player plays more than 20 minutes in that game while having a pre-trade deadline minutes average of 5 or less, then it is considered an outlier. The idea is that after the trade deadline, teams who are tanking start to play players who have previously not played much, if at all, in hopes of losing. Shown below are two plots showing the prevalence of these situations.</p>
-    </div>
-
-    <!-- Cumulative outlier minutes by season -->
-    <div class="chart-block diff-block fit-block">
-        <div class="chart-header">
-            <h2>Cumulative Outlier Player-Minutes by Season</h2>
-        </div>
-        <MinutesOutliersChart data={minDat} />
-    </div>
-
-    <!-- Outlier minutes vs. team rank, by season -->
-    <div class="chart-block diff-block fit-block">
-        <div class="chart-header">
-            <h2>Outlier Player-Minutes by Team Rank</h2>
-        </div>
-        <LogoScatterChart data={logoDat} />
-    </div>
-
-    <div class="article-text">
-        <p>In the line plot, we observe that the 2025-2026 season had the highest amount of OPM at over 500 instances, more than double that of the 2021-2022 and 2022-2023 seasons. This suggests that a new strategy of tanking teams is to play big minutes to previously unknown players to increase their chances of losing. Yes, these players are often young and so part of the strategy is to give them chances to develop, but it is almost certainly not the most competitive group of players that a team could field. Looking at the second plot, the Wizards have been a big abuser of this strategy in the last few years. And even further back, in 2021-2022 the Thunder utilized this strategy far more than any team that year. They are the ones generally credited with the development of this strategy, using 2-way and 10 day contract players proficiently. </p>
-    </div>
-
-    <div class="article-text">
-        <p>The NBA has a tanking problem, and hopefully the new rule changes in the draft lottery will start to dissuade teams from tanking. As I’ve shown, the gameplay of the NBA last year was significantly impacted by tanking, and the experience of fans was worse because of it. There were more blowouts, less competitive games, and more random players. Will next year be any different? Adam Silver and the league office certainly hope so. </p>
-    </div>
 </main>
 
 <style>
-    main {
-        max-width: 900px;
-        margin: 2.5rem auto;
-        font-family: sans-serif;
-        padding: 0 6rem;
+    :global(body) {
+        margin: 0;
+        background: #fff;
+        color: #222;
+        -webkit-font-smoothing: antialiased;
     }
+
+    /* Content column: figures span the full width, prose sits in a narrower measure */
+    main {
+        max-width: 760px;
+        margin: 3.5rem auto 5rem;
+        padding: 0 1.25rem;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    /* ── Article text ── */
 
     .article-text {
-        max-width: 580px;
-        margin: 0 auto 1.75rem;
-    }
-
-    h1 {
-        font-size: 1.4rem;
-        margin-bottom: 0.6rem;
+        max-width: 620px;
+        margin: 0 auto;
     }
 
     .article-text p {
-        font-size: 0.88rem;
-        line-height: 1.7;
-        color: #333;
+        font-family: Charter, 'Bitstream Charter', 'Iowan Old Style', Georgia, Cambria, serif;
+        font-size: 1.125rem;
+        line-height: 1.65;
+        color: #222;
+        margin: 0 0 1.25rem;
+    }
+
+    .article-text p:last-child {
+        margin-bottom: 0;
+    }
+
+    .article-text a {
+        color: #c0392b;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+    }
+
+    header.article-text {
+        margin-bottom: 2rem;
+    }
+
+    h1 {
+        font-family: Charter, 'Bitstream Charter', 'Iowan Old Style', Georgia, Cambria, serif;
+        font-size: 2.4rem;
+        line-height: 1.15;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin: 0 0 0.75rem;
+    }
+
+    .byline {
+        font-size: 0.9rem;
+        color: #777;
+        margin: 0;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    /* ── Figures ── */
+
+    /* Equal space above and below every figure / interactive block */
+    .figure, .layout {
+        margin: 2.75rem 0;
+    }
+
+    .figure {
+        padding-top: 0.9rem;
+        border-top: 1px solid #e5e5e5;
     }
 
     h2 {
-        font-size: 0.8rem;
+        font-size: 0.95rem;
         font-weight: 600;
-        color: #444;
+        color: #333;
         margin: 0;
+        line-height: 1.3;
     }
 
     .chart-header {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 0.5rem;
+        gap: 0.5rem 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .chart-wrap {
+        width: 100%;
+        overflow: hidden; /* no sideways scroll before the width is measured */
+    }
+
+    .chart-wrap svg {
+        display: block;
     }
 
     .toggle {
@@ -690,8 +761,9 @@
     }
 
     .toggle button {
-        padding: 0.18rem 0.5rem;
-        font-size: 0.72rem;
+        padding: 0.25rem 0.6rem;
+        font-size: 0.8rem;
+        font-family: inherit;
         border: none;
         background: white;
         cursor: pointer;
@@ -707,27 +779,37 @@
         color: white;
     }
 
+    .caption {
+        font-size: 0.8rem;
+        color: #777;
+        margin: 0.6rem 0 0;
+        line-height: 1.5;
+    }
+
+    /* ── Calendar + side charts ── */
+
     .layout {
         display: grid;
-        grid-template-columns: 1fr 305px;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
         gap: 1.5rem;
         align-items: start;
     }
 
-    /* ── Calendar ── */
-
     .controls {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 1rem;
+        gap: 0.75rem 1rem;
         margin-bottom: 0.75rem;
     }
 
     select {
-        padding: 0.2rem 0.45rem;
-        font-size: 0.85rem;
+        padding: 0.25rem 0.45rem;
+        font-size: 0.9rem;
+        font-family: inherit;
         border: 1px solid #ccc;
         border-radius: 4px;
+        background: white;
     }
 
     .month-nav {
@@ -738,7 +820,7 @@
 
     .month-nav button {
         padding: 0.2rem 0.6rem;
-        font-size: 0.85rem;
+        font-size: 0.9rem;
         cursor: pointer;
         border: 1px solid #ccc;
         border-radius: 4px;
@@ -748,9 +830,9 @@
     .month-nav button:hover { background: #f0f0f0; }
 
     .month-label {
-        font-size: 0.92rem;
+        font-size: 1rem;
         font-weight: 600;
-        min-width: 90px;
+        min-width: 96px;
         text-align: center;
     }
 
@@ -769,8 +851,8 @@
 
     .day-header {
         text-align: center;
-        padding: 0.35rem 0;
-        font-size: 0.7rem;
+        padding: 0.4rem 0;
+        font-size: 0.75rem;
         font-weight: 600;
         letter-spacing: 0.05em;
     }
@@ -781,8 +863,8 @@
     }
 
     .cell {
-        min-height: 50px;
-        padding: 0.28rem 0.32rem;
+        min-height: 52px;
+        padding: 0.3rem 0.35rem;
         border-right: 1px solid rgba(0,0,0,0.07);
         border-bottom: 1px solid rgba(0,0,0,0.07);
         display: flex;
@@ -792,8 +874,8 @@
     .cell.empty { background: #fafafa; }
 
     .day-num {
-        font-size: 0.68rem;
-        font-weight: 900;
+        font-size: 0.75rem;
+        font-weight: 800;
         color: #000;
     }
 
@@ -802,7 +884,7 @@
         align-items: center;
         gap: 0.6rem;
         margin-top: 0.75rem;
-        font-size: 0.72rem;
+        font-size: 0.78rem;
         color: #555;
     }
 
@@ -817,42 +899,28 @@
         height: 11px;
     }
 
-    .caption {
-        font-size: 0.7rem;
-        color: #888;
-        margin-top: 0.4rem;
-        line-height: 1.5;
-    }
-
-    /* ── Charts ── */
-
     .charts-panel {
         display: flex;
         flex-direction: column;
         gap: 1rem;
+        min-width: 0;
     }
 
+    /* Cards are kept only for the dashboard-style panel beside the calendar */
     .chart-block {
         background: #fafafa;
         border: 1px solid #e8e8e8;
         border-radius: 6px;
-        padding: 0.6rem 0.6rem 0.4rem;
-    }
-
-    .diff-block, .wp-block {
-        margin-top: 1rem;
-    }
-
-    .fit-block {
-        width: fit-content;
+        padding: 0.75rem 0.75rem 0.6rem;
     }
 
     .wp-legend {
         display: flex;
-        gap: 0.75rem;
-        font-size: 0.68rem;
+        flex-wrap: wrap;
+        gap: 0.3rem 0.9rem;
+        font-size: 0.75rem;
         color: #666;
-        margin-top: 0.2rem;
+        margin-top: 0.4rem;
         padding-left: 45px;
     }
 
@@ -871,12 +939,41 @@
         color: white;
         padding: 0.4rem 0.6rem;
         border-radius: 5px;
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         pointer-events: none;
         display: flex;
         flex-direction: column;
         gap: 2px;
         white-space: nowrap;
         z-index: 10;
+    }
+
+    /* ── Small screens ── */
+
+    @media (max-width: 720px) {
+        main {
+            margin-top: 2rem;
+            padding: 0 1rem;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+        }
+
+        .article-text p {
+            font-size: 1.05rem;
+        }
+
+        .layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .cell {
+            min-height: 44px;
+        }
+
+        .wp-legend {
+            padding-left: 0;
+        }
     }
 </style>

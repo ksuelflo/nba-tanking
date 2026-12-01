@@ -3,9 +3,13 @@
 
     let { data = [] } = $props();
 
-    const W = 630, H = 200, MT = 10, MR = 8, MB = 20, ML = 42;
-    const iw = W - ML - MR;
+    const H = 240, MT = 10, MR = 8, MB = 22, ML = 42;
     const ih = H - MT - MB;
+
+    // Width follows the container so the chart fills the figure at any screen size
+    let cw = $state(0);
+    let W = $derived(cw || 630);
+    let iw = $derived(W - ML - MR);
 
     const MONTH_TICKS = [
         { day: 0,   label: 'Oct' },
@@ -68,7 +72,7 @@
         seasons.length ? d3.max(seasons, s => bySeason.get(s).at(-1)?.running ?? 0) : 100
     );
 
-    const xScale = d3.scaleLinear().domain([0, 211]).range([0, iw]); // 211 = May 1
+    let xScale = $derived(d3.scaleLinear().domain([0, 211]).range([0, iw])); // 211 = May 1
 
     let yScale = $derived(
         d3.scaleLinear().domain([0, maxTotal]).range([ih, 0]).nice()
@@ -132,16 +136,17 @@
     function slabel(s) { return `${s - 1}–${s}`; }
 </script>
 
+<div class="chart-wrap" bind:clientWidth={cw}>
 <svg width={W} height={H} onmousemove={handleMouseMove} onmouseleave={handleMouseLeave} style="display: block">
     <g transform="translate({ML},{MT})">
         {#each yScale.ticks(5) as tick}
             <line x1={0} y1={yScale(tick)} x2={iw} y2={yScale(tick)} stroke="#ebebeb" stroke-width="1" />
-            <text x={-5} y={yScale(tick) + 4} text-anchor="end" font-size="10" fill="#999">{tick}</text>
+            <text x={-5} y={yScale(tick) + 4} text-anchor="end" font-size="11" fill="#888">{tick}</text>
         {/each}
 
         {#each MONTH_TICKS as { day, label }}
             <line x1={xScale(day)} y1={ih} x2={xScale(day)} y2={ih + 5} stroke="#ccc" stroke-width="1" />
-            <text x={xScale(day)} y={ih + 15} text-anchor="middle" font-size="10" fill="#999">{label}</text>
+            <text x={xScale(day)} y={ih + 15} text-anchor="middle" font-size="11" fill="#888">{label}</text>
         {/each}
 
         <!-- Areas first so lines render on top -->
@@ -166,6 +171,7 @@
         <line x1={0} y1={ih} x2={iw} y2={ih} stroke="#ccc" />
     </g>
 </svg>
+</div>
 
 {#if hoveredDay !== null}
     <div class="hover-tooltip" style="left: {tooltipX + 14}px; top: {tooltipY}px">
@@ -191,13 +197,18 @@
 </div>
 
 <style>
+    .chart-wrap {
+        width: 100%;
+        overflow: hidden; /* no sideways scroll before the width is measured */
+    }
+
     .legend {
         display: flex;
-        gap: 0.75rem;
-        font-size: 0.68rem;
+        gap: 0.3rem 0.9rem;
+        font-size: 0.75rem;
         color: #666;
-        margin-top: 0.2rem;
-        padding-left: 48px;
+        margin-top: 0.3rem;
+        padding-left: 42px;
         flex-wrap: wrap;
     }
 
@@ -214,7 +225,7 @@
         color: white;
         padding: 0.4rem 0.6rem;
         border-radius: 5px;
-        font-size: 0.75rem;
+        font-size: 0.8rem;
         pointer-events: none;
         display: flex;
         flex-direction: column;

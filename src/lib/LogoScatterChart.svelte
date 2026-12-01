@@ -3,10 +3,18 @@
 
     let { data = [] } = $props();
 
-    const W = 630, H = 340, MT = 10, MR = 8, MB = 30, ML = 40;
-    const iw = W - ML - MR;
-    const ih = H - MT - MB;
-    const LOGO_SIZE = 26;
+    const MT = 16, MR = 8, MB = 34, ML = 40;
+
+    // Width follows the container so the chart fills the figure at any screen size
+    let cw = $state(0);
+    let W = $derived(cw || 630);
+    let iw = $derived(W - ML - MR);
+    // Shrink logos and the plot height a little on narrow screens so 30 teams still fit
+    let LOGO_SIZE = $derived(Math.max(16, Math.min(26, iw / 26)));
+    let H = $derived(W < 500 ? 300 : 360);
+    // Label every other rank on wide screens, every 4th on phones so labels don't collide
+    let rankStep = $derived(iw < 450 ? 4 : 2);
+    let ih = $derived(H - MT - MB);
     const PLAYOFF_COLOR = '#2980b9';
     const NON_PLAYOFF_COLOR = '#e74c3c';
 
@@ -51,16 +59,17 @@
     </select>
 </div>
 
-<svg width={W} height={H}>
+<div class="chart-wrap" bind:clientWidth={cw}>
+<svg width={W} height={H} style="display: block">
     <g transform="translate({ML},{MT})">
         {#each yScale.ticks(5) as tick}
             <line x1={0} y1={yScale(tick)} x2={iw} y2={yScale(tick)} stroke="#ebebeb" stroke-width="1" />
-            <text x={-5} y={yScale(tick) + 4} text-anchor="end" font-size="10" fill="#999">{tick}</text>
+            <text x={-5} y={yScale(tick) + 4} text-anchor="end" font-size="11" fill="#888">{tick}</text>
         {/each}
 
         {#each d3.range(1, 31) as r}
-            {#if r % 2 === 1 || r === 30}
-                <text x={xScale(r)} y={ih + 16} text-anchor="middle" font-size="9" fill="#999">{r}</text>
+            {#if (r - 1) % rankStep === 0 || (rankStep === 2 && r === 30)}
+                <text x={xScale(r)} y={ih + 16} text-anchor="middle" font-size="10.5" fill="#888">{r}</text>
             {/if}
         {/each}
 
@@ -87,9 +96,10 @@
 
         <line x1={0} y1={0} x2={0} y2={ih} stroke="#ccc" />
         <line x1={0} y1={ih} x2={iw} y2={ih} stroke="#ccc" />
-        <text x={iw / 2} y={ih + 26} text-anchor="middle" font-size="10" fill="#aaa">Rank (1 = best record)</text>
+        <text x={iw / 2} y={ih + 30} text-anchor="middle" font-size="11" fill="#888">Rank (1 = best record)</text>
     </g>
 </svg>
+</div>
 
 <div class="legend">
     <div class="legend-item">
@@ -107,11 +117,16 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .chart-wrap {
+        width: 100%;
+        overflow: hidden; /* no sideways scroll before the width is measured */
     }
 
     label {
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         color: #555;
     }
 
@@ -124,10 +139,11 @@
 
     .legend {
         display: flex;
-        gap: 0.75rem;
-        font-size: 0.68rem;
+        flex-wrap: wrap;
+        gap: 0.3rem 0.9rem;
+        font-size: 0.75rem;
         color: #666;
-        margin-top: 0.3rem;
+        margin-top: 0.4rem;
         padding-left: 40px;
     }
 

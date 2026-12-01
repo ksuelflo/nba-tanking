@@ -1,11 +1,10 @@
 <script>
-	import favicon from '$lib/assets/favicon.svg';
-
 	let { children } = $props();
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<!-- Blank tab icon (empty data URL stops the browser requesting /favicon.ico) -->
+	<link rel="icon" href="data:," />
 </svelte:head>
 
 {@render children()}
