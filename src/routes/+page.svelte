@@ -348,7 +348,7 @@
 
 <main>
     <header class="article-text">
-        <h1>NBA Tanking is the Worst it has ever been</h1>
+        <h1>NBA Tanking is the Worst it has Ever Been</h1>
         <p class="byline">By Kyle Suelflow</p>
     </header>
 
